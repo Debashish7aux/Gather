@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gather — Posts & 20s Flash</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- AUTH SCREEN -->
+  <div id="authView" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="brand-header">
+        <span class="brand-logo">Gather</span>
+        <span class="brand-pill">20s Flash</span>
+      </div>
+      <p class="auth-subtitle">Share crisp posts, make friends, and drop 20-second Flash clips.</p>
+
+      <div class="auth-tabs">
+        <button type="button" id="tabLogin" class="auth-tab active">Log In</button>
+        <button type="button" id="tabSignup" class="auth-tab">Create Account</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" class="auth-form">
+        <label class="field">
+          <span>Email</span>
+          <input type="email" id="loginEmail" placeholder="you@example.com" required />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input type="password" id="loginPassword" placeholder="••••••••" required />
+        </label>
+        <p id="loginError" class="form-error" aria-live="polite"></p>
+        <button type="submit" class="btn btn-primary btn-full">Enter Gather</button>
+        <button type="button" id="demoLoginBtn" class="btn btn-ghost btn-full">
+          Quick Demo Login (Maya Lin)
+        </button>
+      </form>
+
+      <!-- Signup Form -->
+      <form id="signupForm" class="auth-form hidden">
+        <label class="field">
+          <span>Display Name</span>
+          <input type="text" id="signupName" placeholder="Alex Rivera" maxlength="40" required />
+        </label>
+        <label class="field">
+          <span>Username (@handle)</span>
+          <input type="text" id="signupHandle" placeholder="alexrivera" maxlength="20" required />
+        </label>
+        <label class="field">
+          <span>Email</span>
+          <input type="email" id="signupEmail" placeholder="alex@example.com" required />
+        </label>
+        <label class="field">
+          <span>Password (min. 6 chars)</span>
+          <input type="password" id="signupPassword" placeholder="At least 6 characters" minlength="6" required />
+        </label>
+        <p id="signupError" class="form-error" aria-live="polite"></p>
+        <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP SHELL -->
+  <div id="appView" class="app-shell hidden">
+    <!-- Left Navigation Rail -->
+    <aside class="left-rail">
+      <div class="rail-top">
+        <div class="brand-lockup">
+          <span class="brand-logo">Gather</span>
+          <span class="brand-tag">Flash 20s</span>
+        </div>
+
+        <nav class="nav-list" aria-label="Primary Navigation">
+          <button type="button" class="nav-item active" data-tab="feed">
+            <span class="nav-icon">⌂</span>
+            <span>Home Feed</span>
+          </button>
+          <button type="button" class="nav-item" data-tab="flash">
+            <span class="nav-icon">▶</span>
+            <span>Flash (20s)</span>
+          </button>
+          <button type="button" class="nav-item" data-tab="friends">
+            <span class="nav-icon">◎</span>
+            <span>Friends</span>
+            <span id="friendCountBadge" class="badge">0</span>
+          </button>
+          <button type="button" class="nav-item" data-tab="profile">
+            <span class="nav-icon">◉</span>
+            <span>Profile</span>
+          </button>
+        </nav>
+
+        <button type="button" id="openComposerBtn" class="btn btn-primary btn-full composer-cta">
+          New Post / Flash
+        </button>
+      </div>
+
+      <div class="rail-bottom">
+        <div id="currentUserMini" class="user-mini"></div>
+        <button type="button" id="logoutBtn" class="btn btn-ghost btn-sm">Log out</button>
+      </div>
+    </aside>
+
+    <!-- Center Column -->
+    <main class="center-column">
+      <header class="sticky-header">
+        <h1 id="pageTitle">Home Feed</h1>
+        <div id="feedFilterBar" class="segmented-bar">
+          <button type="button" class="seg-btn active" data-filter="all">All</button>
+          <button type="button" class="seg-btn" data-filter="friends">Friends</button>
+          <button type="button" class="seg-btn" data-filter="flash">Flash Only</button>
+        </div>
+      </header>
+
+      <!-- Inline Composer -->
+      <section id="inlineComposer" class="composer-card">
+        <div class="composer-row">
+          <div id="composerAvatar" class="avatar">G</div>
+          <div class="composer-body">
+            <textarea
+              id="postTextInput"
+              rows="2"
+              maxlength="280"
+              placeholder="What's happening? Share a post or attach a 20s Flash video..."
+            ></textarea>
+
+            <div class="composer-media-controls">
+              <label class="file-pill">
+                <span>Photo</span>
+                <input type="file" id="photoInput" accept="image/*" hidden />
+              </label>
+
+              <label class="file-pill flash-pill">
+                <span>Flash Video (≤ 20s)</span>
+                <input type="file" id="flashVideoInput" accept="video/*" hidden />
+              </label>
+
+              <span id="charCounter" class="char-counter">280</span>
+            </div>
+
+            <p id="composerError" class="form-error" aria-live="polite"></p>
+
+            <!-- Media Preview Area -->
+            <div id="mediaPreview" class="media-preview hidden"></div>
+
+            <div class="composer-footer">
+              <select id="postVisibility" class="select-input" aria-label="Post audience">
+                <option value="public">Everyone</option>
+                <option value="friends">Friends only</option>
+              </select>
+              <button type="button" id="publishPostBtn" class="btn btn-primary">Post</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dynamic Views -->
+      <section id="feedContainer" class="stream-list"></section>
+      <section id="flashContainer" class="flash-grid hidden"></section>
+      <section id="friendsContainer" class="friends-view hidden"></section>
+      <section id="profileContainer" class="profile-view hidden"></section>
+    </main>
+
+    <!-- Right Discovery Sidebar -->
+    <aside class="right-rail">
+      <div class="search-box">
+        <input type="search" id="searchInput" placeholder="Search posts, people, @handles..." />
+      </div>
+
+      <div class="side-card">
+        <h2>People on Gather</h2>
+        <p class="side-hint">Add friends to see their private posts and filter your feed.</p>
+        <div id="suggestedFriendsList" class="people-list"></div>
+      </div>
+
+      <div class="side-card">
+        <h2>Flash Rules</h2>
+        <ul class="rules-list">
+          <li><strong>20-second limit:</strong> Flash clips must be 20 seconds or shorter.</li>
+          <li><strong>Instant playback:</strong> Auto-loops smoothly in the Flash tab.</li>
+          <li><strong>Friends circle:</strong> Toggle friend status anytime.</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Mobile Bottom Bar -->
+  <nav class="mobile-nav" aria-label="Mobile Navigation">
+    <button type="button" class="mobile-nav-btn active" data-tab="feed">Feed</button>
+    <button type="button" class="mobile-nav-btn" data-tab="flash">Flash</button>
+    <button type="button" class="mobile-nav-btn" data-tab="friends">Friends</button>
+    <button type="button" class="mobile-nav-btn" data-tab="profile">Profile</button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
